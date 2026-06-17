@@ -1,0 +1,91 @@
+class View {
+  field int duzina;
+  field Array zmija;
+  field Block jabuka;
+  field int smjer;
+  static boolean terminated;
+  static int brzina;
+
+  constructor View init(int l) {
+    var int user;
+    do Screen.clearScreen();
+    do Random.setn(View.startScreen());
+    do Block.setBlockInfo(16);
+    let duzina = l;
+    let zmija = Zmija.init(duzina);
+    let jabuka = Block.newRandomBlock(zmija, duzina);
+    let smjer = 1;
+    let brzina = 250;
+    let terminated = false;
+    do Sys.wait(brzina);
+    return this;
+  }
+
+  function int startScreen() {
+    var char key;
+    var int n;
+    var String poruka1, poruka2;
+    let poruka1 = "ZMIJA";
+    let poruka2 = "Pritisni bilo koju tipku za pocetak.";
+    do Screen.clearScreen();
+    do Output.moveCursor(10, 15); 
+    do Output.printString(poruka1);
+    do Output.moveCursor(12, 15);
+    do Output.printString(poruka2);
+    let n = 0;
+    while (Keyboard.keyPressed() = 0) {
+        let n = n + 1;
+        if (n > 32766) { let n = 0; }
+    }
+    let key = Keyboard.readChar(); 
+    do Screen.clearScreen();
+    do poruka1.dispose();
+    do poruka2.dispose();
+    return n;
+  }
+
+method boolean move() {
+    var int key, newL;
+    var boolean lose, matched, restart;
+    var String poruka; 
+    let restart = false;
+    let poruka = "Izgubili ste! Ponovno pokretanje...";
+    while (~(terminated)) {
+      let key = Keyboard.keyPressed();
+      if ((key = 132) & ~(smjer = 2)) {let smjer = 1;}
+      if ((key = 130) & ~(smjer = 1)) {let smjer = 2;}
+      if ((key = 131) & ~(smjer = 4)) {let smjer = 3;}
+      if ((key = 133) & ~(smjer = 3)) {let smjer = 4;}
+      let lose = Block.krajIgre(duzina, zmija, smjer);
+      if (lose) {
+        let terminated = true;
+        do Screen.clearScreen();
+        do Output.moveCursor(10, 15);
+        do Output.printString(poruka);
+        do Sys.wait(1500); 
+        do poruka.dispose();
+        let restart = true;
+      } else {
+        let newL = duzina - 1;
+        let matched = Block.matched(zmija[newL], jabuka, smjer);
+        if (matched) {
+          let zmija = Zmija.duzinaZmija(zmija, duzina, jabuka);
+          let duzina = duzina + 1;     
+          let jabuka = Block.newRandomBlock(zmija, duzina);
+        } else {
+          do Zmija.moveZmija(zmija, duzina, smjer);
+        }
+        do Sys.wait(brzina);
+        let terminated = false;
+      }
+    }
+    return restart;
+  }
+
+  method void dispose() {
+    do Zmija.dispose(zmija, duzina);
+    do Block.dispose(jabuka);
+    do Memory.deAlloc(this);
+    return;
+  }
+} 

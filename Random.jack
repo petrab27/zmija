@@ -1,0 +1,30 @@
+class Random {
+  static int n;
+  
+  function void setn(int newn) {
+    let n = newn;
+    return;
+  }
+
+  function int random() {
+    let n = n + 20251;
+    if (n < 0) {
+      let n = n - 32762;
+    }
+    return n;
+  }
+
+  function int randomRange(int range) {
+    var int a, to_return;
+    let a = 1;
+    while (a < range) {
+      let a = a * 2 + 1;
+    }
+    let to_return = Random.random() & a;
+    while (to_return > range) {
+      let to_return = Random.random() & a;
+    }
+    do Random.setn(Random.random());
+    return to_return;
+  }
+} 

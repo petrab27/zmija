@@ -1,0 +1,57 @@
+class Zmija {
+  function Array init(int l) {
+    var Array z;
+    var int i;
+    let z = Array.new(l);
+    let i = 0;
+    while (i < l) {
+      let z[i] = Block.new(i, 0);
+      do Block.drawFullBlock(z[i], true); 
+      let i = i + 1;
+    }
+    return z;
+  }
+ 
+  function Block getBlock(Array z, int i) {
+    return z[i];
+  }
+ 
+  function void moveZmija(Array z, int l, int s) {
+    var int i;
+    let i = 0;
+    do Block.drawFullBlock(z[i], false);
+    do Block.dispose(z[i]);    
+    while (i < (l - 1)) {
+      let z[i] = z[i + 1];
+      let i = i + 1;
+    }
+    let z[l - 1] = Block.moveHeadBlock(z[l - 1], s);
+    return;
+  }
+
+  function Array duzinaZmija(Array z, int l, Block m) {
+    var int i;
+    var Array nz;
+    do Block.drawFullBlock(m, true);
+    let nz = Array.new(l + 1);
+    let i = 0;
+    while (i < l) {
+      let nz[i] = z[i];
+      let i = i + 1;
+    }
+    do z.dispose();
+    let nz[l] = m; 
+    return nz;
+  } 
+
+  function void dispose(Array z, int l) {
+    var int i;
+    let i = 0;
+    while (i < l) {
+      do Block.dispose(z[i]); 
+      let i = i + 1;
+    }
+    do z.dispose();
+    return;
+  }
+}

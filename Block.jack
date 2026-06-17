@@ -1,0 +1,119 @@
+class Block {
+  field int x, y;
+  static int sirina; 
+
+  constructor Block new(int cx, int cy) {
+    let x = cx;
+    let y = cy;
+    return this;
+  }
+
+  function Block newRandomBlock(Array zmija, int l) { 
+    var int rx, ry, i, bx, by;
+    var Block randomBlock, tmp;
+    var boolean matched;
+    let matched = true;
+    while (matched) {
+      let matched = false;
+      let rx = Random.randomRange(30);
+      let ry = Random.randomRange(14);
+      let i = 0;
+      while (i < l) {
+        let tmp = zmija[i];
+        let bx = tmp.getCoord(true); 
+        let by = tmp.getCoord(false);
+        if ((bx = rx) & (by = ry)) {
+          let matched = true;
+        }
+        let i = i + 1; 
+      }
+    }
+    let randomBlock = Block.new(rx, ry);
+    do Block.drawFullBlock(randomBlock, true);
+    return randomBlock;
+  }
+
+  method int getCoord(boolean traziX) {
+    if (traziX) { return x; } 
+    else { return y; }
+  }
+
+  function boolean matched(Block g, Block m, int smjer) {
+    var int gx, gy, mx, my;
+    let gx = g.getCoord(true);
+    let gy = g.getCoord(false);
+    if (smjer = 1){let gx = gx + 1;}
+    if (smjer = 2){let gx = gx - 1;}
+    if (smjer = 3){let gy = gy - 1;}
+    if (smjer = 4){let gy = gy + 1;}
+    let mx = m.getCoord(true);
+    let my = m.getCoord(false);
+    return ((gx = mx) & (gy = my));
+  } 
+
+  function void setBlockInfo(int w) { 
+    let sirina = w;
+    return;
+  }
+
+  function Block moveHeadBlock(Block g, int smjer) {
+    var int nx, ny;
+    var Block novaGlava;
+    let nx = g.getCoord(true);
+    let ny = g.getCoord(false);
+    if (smjer = 1) {let nx = nx + 1;}
+    if (smjer = 2) {let nx = nx - 1;}
+    if (smjer = 3) {let ny = ny - 1;}
+    if (smjer = 4) {let ny = ny + 1;}
+    let novaGlava = Block.new(nx, ny);
+    do Block.drawFullBlock(novaGlava, true);
+    return novaGlava;
+  }
+ 
+  function boolean krajIgre(int l, Array zmija, int smjer) { 
+    var boolean lose;
+    var int gx, gy, i, n, tx, ty;
+    var Block g, tmp;
+    let lose = false;
+    let n = l - 1;
+    let g = zmija[n];
+    let gx = g.getCoord(true);
+    let gy = g.getCoord(false);
+    if (smjer = 1){let gx = gx + 1;}
+    if (smjer = 2){let gx = gx - 1;}
+    if (smjer = 3){let gy = gy - 1;}
+    if (smjer = 4){let gy = gy + 1;}
+    if ((gx < 0) | (gx > 30) | (gy > 14) | (gy < 0)) {
+      let lose = true; 
+    }
+    let i = 1;
+    while (i < n) {
+      let tmp = zmija[i];
+      let tx = tmp.getCoord(true);
+      let ty = tmp.getCoord(false);
+      if ((gx = tx) & (gy = ty)) {
+        let lose = true;
+      }
+      let i = i + 1;
+    }
+    return lose;
+  }
+
+  function void drawFullBlock(Block b, boolean boja) {
+    var int x1, y1, x2, y2, xi, yi;
+    let xi = b.getCoord(true);
+    let yi = b.getCoord(false);
+    let x1 = xi * sirina;
+    let y1 = yi * sirina;
+    let x2 = (xi * sirina) + sirina;
+    let y2 = (yi * sirina) + sirina;
+    do Screen.setColor(boja);
+    do Screen.drawRectangle(x1, y1, x2, y2);
+    return;
+  }
+
+  function void dispose(Block b) {
+    do Memory.deAlloc(b);
+    return;
+  }
+}

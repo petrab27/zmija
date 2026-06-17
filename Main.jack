@@ -1,0 +1,13 @@
+class Main {
+  function void main() {
+    var View v;
+    var boolean restart;
+    let restart = true;
+    while (restart) {
+      let v = View.init(7);   
+      let restart = v.move();     
+      do v.dispose();         
+    }
+    return;
+  }
+}
